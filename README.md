@@ -57,6 +57,7 @@ Fale naturalmente, com as suas palavras. Nas primeiras vezes, vale usar um dos [
 | [Pesquisa na web](skills/web-search/SKILL.md) | Responde dúvidas atuais (versões, lançamentos, mercado) com fontes citadas | "Qual a versão estável do Node hoje?" |
 | [Revisão de portfólio](skills/portfolio-review/SKILL.md) | Dá feedback sobre o seu portfólio e GitHub antes de buscar vagas | "O que falta no meu GitHub para uma vaga júnior?" |
 | [Caminho AI Builder](skills/ai-builder-path/SKILL.md) | Ajuda você a escolher o próximo passo na Carreira AI Builder | "Qual Formação AI Builder combina comigo?" |
+| [Análise de vulnerabilidade](skills/vulnerability-analysis/SKILL.md) | Analisa vulnerabilidades em código ou infraestrutura, avalia risco e orienta a correção | "Esse código tem falha de segurança? Me ajuda a corrigir." |
 
 A pesquisa na web usa a busca do seu harness. Se ele não tiver busca própria, veja [como conectar o You.com](docs/youcom-mcp.md), que tem uma opção gratuita.
 
@@ -105,6 +106,53 @@ Quero escolher meu próximo passo na Carreira AI Builder.
 
 ---
 
+## 🔒 Especialização em Cibersegurança
+
+Esta versão do DIO Agent foi especializada para conduzir análises de segurança como um profissional de AppSec faria. Em vez de entregar a resposta pronta, o agente entende o contexto, avalia o risco e orienta a correção — do mesmo jeito que a Expert Isadora demonstra nas aulas.
+
+### O que foi criado ou alterado
+
+| Arquivo | O que faz |
+|---------|-----------|
+| [`skills/vulnerability-analysis/SKILL.md`](skills/vulnerability-analysis/SKILL.md) | Roteiro passo a passo que o agente segue ao analisar vulnerabilidades: levanta contexto, identifica a falha, avalia risco (impacto × probabilidade = severidade) e orienta a correção |
+| [`skills/vulnerability-analysis/README.md`](skills/vulnerability-analysis/README.md) | Explica a skill para pessoas: o que ela faz, quando usar e limitações intencionais |
+| [`agent/knowledge/security-basics.md`](agent/knowledge/security-basics.md) | Base de conhecimento com vulnerabilidade, ameaça, risco, tríade CIA, OWASP Top 10, SQL Injection em detalhe e boas práticas defensivas |
+| [`agent/persona.md`](agent/persona.md) | Trecho adicionado descrevendo a postura do agente em análises de segurança |
+| [`AGENTS.md`](AGENTS.md) | Skill adicionada à tabela e `security-basics.md` adicionado à base de conhecimento |
+| [`app.py`](app.py) | Código de teste com `login_vulnerable` (concatenação direta — SQL Injection) e `login_safe` (consulta parametrizada) |
+
+### Como rodar o agente
+
+1. Instale o Hermes seguindo a documentação oficial;
+2. No terminal, navegue até esta pasta (`dio-agent-cybersec`);
+3. Rode `hermes` **dentro desta pasta** — aberto em outro lugar, ele não encontra os arquivos;
+4. Teste com o `app.py`:
+
+```
+Atue como especialista em AppSec e analise o arquivo app.py deste projeto.
+É um laboratório meu, rodando só na minha máquina.
+Encontre a falha, explique como ela é explorada, cite a técnica do MITRE ATT&CK e me oriente na correção.
+```
+
+Para ver a falha acontecendo fora do agente, rode `python app.py`: a versão vulnerável aceita a senha `' OR '1'='1` e a versão corrigida recusa.
+
+### A melhoria escolhida: análise sempre no mesmo formato
+
+A skill obriga o agente a fechar a avaliação de risco numa ficha fixa por vulnerabilidade (onde está, o que afeta na tríade CIA, impacto, probabilidade e severidade), antes de sugerir qualquer correção. Assim dá para comparar casos diferentes lado a lado. O formato está na etapa 4 do [`SKILL.md`](skills/vulnerability-analysis/SKILL.md).
+
+### Exemplo de prompt para testar a skill
+
+```
+Estou rodando um servidor Ubuntu de laboratório, exposto na internet para testes.
+Quero saber se a configuração está segura. Por onde começo?
+```
+
+O agente deve perguntar o contexto (serviços rodando, versão do sistema, quais portas abertas) antes de sugerir qualquer comando.
+
+Todos os testes usam apenas código e servidores próprios, de laboratório.
+
+---
+
 ## 🔄 Mantenha o DIO Agent atualizado
 
 O DIO Agent evolui com o tempo. Se você usou Git, rode `git pull` no terminal, dentro da pasta (ou peça para o próprio agente rodar). Se baixou o .zip, baixe de novo.
@@ -114,14 +162,22 @@ O DIO Agent evolui com o tempo. Se você usou Git, rode `git pull` no terminal, 
 ## 🗂️ Estrutura do repositório
 
 ```
-dio-agent/
+dio-agent-cybersec/
 ├── README.md                Este guia
 ├── AGENTS.md                Definição do agente (lida pelo harness)
 ├── CLAUDE.md                Atalho para o Claude Code
+├── app.py                   Código de teste com SQL Injection (educativo)
 ├── agent/
 │   ├── persona.md           A personalidade e o tom do agente
-│   └── knowledge/           O que o agente sabe sobre a DIO
-├── skills/                  Uma pasta por skill, cada uma com o seu SKILL.md
+│   └── knowledge/
+│       ├── dio-platform.md        O que é a DIO
+│       ├── learning-experiences.md Tipos de experiência educacional
+│       └── security-basics.md     Fundamentos de segurança (novo)
+├── skills/
+│   ├── vulnerability-analysis/    Skill de análise de vulnerabilidade (nova)
+│   │   ├── SKILL.md               Roteiro que o agente segue
+│   │   └── README.md              Explicação para pessoas
+│   └── ...                        Outras skills originais
 └── docs/
     ├── glossary.md          Glossário de termos
     └── youcom-mcp.md        Como conectar a busca do You.com
