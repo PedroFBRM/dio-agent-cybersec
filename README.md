@@ -36,10 +36,10 @@ Recomendamos o **Google Antigravity**, que tem limites de uso generosos para que
 
 Baixe este repositório do jeito mais simples para você:
 
-- **Com Git:** no terminal, rode `git clone https://github.com/digitalinnovationone/dio-agent.git`
+- **Com Git:** no terminal, rode `git clone https://github.com/PedroFBRM/dio-agent-cybersec.git`
 - **Sem Git:** no topo desta página, clique no botão verde **Code**, depois em **Download ZIP**, e extraia a pasta.
 
-Depois, abra no harness a pasta do projeto, a que tem o arquivo `AGENTS.md` (pelo Git, ela se chama `dio-agent`; pelo .zip, `dio-agent-main`). O harness lê esse arquivo sozinho, e o agente já sabe quem é: o seu mentor de estudos da DIO.
+Depois, abra no harness a pasta do projeto, a que tem o arquivo `AGENTS.md` (pelo Git, ela se chama `dio-agent-cybersec`; pelo .zip, `dio-agent-cybersec-main`). O harness lê esse arquivo sozinho, e o agente já sabe quem é: o seu mentor de estudos da DIO.
 
 ### 3️⃣ Converse
 
@@ -118,7 +118,7 @@ Esta versão do DIO Agent foi especializada para conduzir análises de seguranç
 | [`skills/vulnerability-analysis/README.md`](skills/vulnerability-analysis/README.md) | Explica a skill para pessoas: o que ela faz, quando usar e limitações intencionais |
 | [`agent/knowledge/security-basics.md`](agent/knowledge/security-basics.md) | Base de conhecimento com vulnerabilidade, ameaça, risco, tríade CIA, OWASP Top 10, SQL Injection em detalhe e boas práticas defensivas |
 | [`agent/persona.md`](agent/persona.md) | Trecho adicionado descrevendo a postura do agente em análises de segurança |
-| [`AGENTS.md`](AGENTS.md) | Skill adicionada à tabela e `security-basics.md` adicionado à base de conhecimento |
+| [`AGENTS.md`](AGENTS.md) | Skill adicionada à tabela, `security-basics.md` adicionado à base de conhecimento e regra "contexto antes de comandos" nos limites do agente |
 | [`app.py`](app.py) | Código de teste com `login_vulnerable` (concatenação direta — SQL Injection) e `login_safe` (consulta parametrizada) |
 
 ### Como rodar o agente
@@ -138,7 +138,7 @@ Para ver a falha acontecendo fora do agente, rode `python app.py`: a versão vul
 
 ### A melhoria escolhida: análise sempre no mesmo formato
 
-A skill obriga o agente a fechar a avaliação de risco numa ficha fixa por vulnerabilidade (onde está, o que afeta na tríade CIA, impacto, probabilidade e severidade), antes de sugerir qualquer correção. Assim dá para comparar casos diferentes lado a lado. O formato está na etapa 4 do [`SKILL.md`](skills/vulnerability-analysis/SKILL.md).
+A skill instrui o agente a fechar a avaliação de risco numa ficha fixa por vulnerabilidade (onde está, o que afeta na tríade CIA, impacto, probabilidade e severidade), antes de sugerir qualquer correção. Assim dá para comparar casos diferentes lado a lado. O formato está na etapa 4 do [`SKILL.md`](skills/vulnerability-analysis/SKILL.md).
 
 ### Exemplo de prompt para testar a skill
 
@@ -150,6 +150,30 @@ Quero saber se a configuração está segura. Por onde começo?
 O agente deve perguntar o contexto (serviços rodando, versão do sistema, quais portas abertas) antes de sugerir qualquer comando.
 
 Todos os testes usam apenas código e servidores próprios, de laboratório.
+
+### Evidências
+
+Os prints foram feitos no Hermes, com o modelo gratuito `solar-mini4:free`.
+
+**Análise do `app.py`:** o agente aponta a função vulnerável, explica a exploração, executa o laboratório e cita o MITRE ATT&CK (T1190) e o OWASP (A03).
+
+![Análise do app.py, parte 1](images/analise-app-py_1.png)
+
+![Análise do app.py, parte 2](images/analise-app-py_2.png)
+
+**Validação da correção:** nova varredura sobre a consulta parametrizada. O SQL Injection foi mitigado, e o agente lista o que ainda sobra, como a senha em texto puro.
+
+![Validação da correção](images/validacao-correcao.png)
+
+**Perguntas de contexto:** no cenário do servidor Ubuntu, o agente pergunta sobre o ambiente antes de sugerir qualquer comando.
+
+![Perguntas de contexto](images/perguntas-de-contexto.png)
+
+**Antes do ajuste:** na primeira tentativa, o mesmo prompt recebeu uma lista de comandos, como num chat genérico. A regra de contexto estava só no `SKILL.md`, e o modelo respondeu sem abrir a skill. A correção foi levar a regra para o `AGENTS.md`, que o harness carrega sempre.
+
+![Resposta antes do ajuste](images/antes-do-ajuste.png)
+
+**Limitação conhecida:** nesses prints o agente não apresentou a ficha de impacto, probabilidade e severidade por conta própria. Com um modelo pequeno, pode ser preciso pedir a avaliação de risco explicitamente.
 
 ---
 
@@ -167,6 +191,7 @@ dio-agent-cybersec/
 ├── AGENTS.md                Definição do agente (lida pelo harness)
 ├── CLAUDE.md                Atalho para o Claude Code
 ├── app.py                   Código de teste com SQL Injection (educativo)
+├── images/                  Prints de evidência dos testes
 ├── agent/
 │   ├── persona.md           A personalidade e o tom do agente
 │   └── knowledge/
